@@ -18,5 +18,13 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/abbiio/react-native-walkme-sdk.git"
+  },
+  "codegenConfig": {
+    "name": "RNWalkMeSdkSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.walkme"
+    }
   }
 }

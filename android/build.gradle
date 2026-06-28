@@ -1,45 +1,64 @@
+// No buildscript block — we rely on the consuming app's Gradle classpath.
+
 def safeExtGet(prop, fallback) {
     rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
 }
 
-buildscript {
-    repositories {
-        mavenCentral()
-        maven {
-            url 'https://maven.google.com/'
-            name 'Google'
-        }
-        google()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:4.0.0'
-    }
-}
+// Only apply the React Native Gradle plugin (and run codegen) when the
+// consuming app has explicitly enabled the New Architecture.
+// The Gradle project property is 'newArchEnabled' (set in the app's
+// gradle.properties). 'IS_NEW_ARCHITECTURE_ENABLED' is only a BuildConfig
+// field generated for the app binary — it is NOT a Gradle project property.
+def isNewArchEnabled = project.hasProperty("newArchEnabled") &&
+    project.property("newArchEnabled").toBoolean()
 
 apply plugin: 'com.android.library'
 
+if (isNewArchEnabled) {
+    // Drives codegen: generates NativeWalkMeSdkSpec.java and the JNI C++ files
+    // that the app's CMake autolinking step expects under:
+    //   android/build/generated/source/codegen/jni/
+    apply plugin: 'com.facebook.react'
+
+    react {
+        jsRootDir = file("../src")
+    }
+}
+
 android {
-    compileSdkVersion safeExtGet('compileSdkVersion', 28)
-    buildToolsVersion safeExtGet('buildToolsVersion', '29.0.2')
+    compileSdkVersion safeExtGet('compileSdkVersion', 34)
+    buildToolsVersion safeExtGet('buildToolsVersion', '34.0.0')
 
     defaultConfig {
-        minSdkVersion safeExtGet('minSdkVersion', 16)
-        targetSdkVersion safeExtGet('targetSdkVersion', 28)
+        minSdkVersion safeExtGet('minSdkVersion', 21)
+        targetSdkVersion safeExtGet('targetSdkVersion', 34)
         versionCode 1
         versionName "2.0"
     }
     lintOptions {
         abortOnError false
     }
+
+    sourceSets {
+        main {
+            java {
+                if (isNewArchEnabled) {
+                    // New arch: codegen generates NativeWalkMeSdkSpec into
+                    // build/generated/source/codegen/java/ (added automatically by the
+                    // com.facebook.react plugin above). No manual fallback needed.
+                } else {
+                    // Old arch / old RN: codegen never runs, so include the hand-written
+                    // fallback spec from src/oldarch/java so RNWalkMeSdkModule compiles.
+                    srcDir("src/oldarch/java")
+                }
+            }
+        }
+    }
 }
 
 repositories {
+    google()
     mavenCentral()
-    maven {
-        url 'https://maven.google.com/'
-        name 'Google'
-    }
     maven { url 'https://jitpack.io' }
 }
 

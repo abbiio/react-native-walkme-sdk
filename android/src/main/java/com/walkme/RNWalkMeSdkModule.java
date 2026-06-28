@@ -28,7 +28,8 @@ import abbi.io.abbisdk.ABBI;
 import abbi.io.abbisdk.WMStartOptions;
 import abbi.io.abbisdk.info.WMCampaignInfo;
 
-public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABBI.WMCampaignInfoListener {
+public class RNWalkMeSdkModule extends NativeWalkMeSdkSpec implements ABBI.WMCampaignInfoListener {
+  public static final String NAME = NativeWalkMeSdkSpec.NAME;
   public static final String wmCampaignInfoEventDismissed   = "wmCampaignInfoEventDismissed";
   public static final String wmCampaignInfoEventWillShow    = "wmCampaignInfoEventWillShow";
   public static final String wmCampaignInfoEventAction      = "wmCampaignInfoEventAction";
@@ -45,7 +46,19 @@ public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABB
   @NonNull
   @Override
   public String getName() {
-    return "RNWalkMeSdk";
+    return NAME;
+  }
+
+  @Override
+  @ReactMethod
+  public void setUserAttribute(String key, String value) {
+    // Android does not support single-attribute setters; use setUserAttributes instead.
+  }
+
+  @Override
+  @ReactMethod
+  public void setPrivateUserAttribute(String key, String value) {
+    // Android does not support single-attribute setters; use setPrivateUserAttributes instead.
   }
 
   @ReactMethod
@@ -175,8 +188,8 @@ public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABB
   }
 
   @ReactMethod
-  public void setFlag(int flag) {
-    ABBI.setFlag(flag);
+  public void setFlag(double flag) {
+    ABBI.setFlag((int) flag);
   }
 
   @ReactMethod
@@ -299,8 +312,8 @@ public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABB
   }
 
   @ReactMethod
-  public void removeListeners(Integer count) {
-        // Keep: Required for RN built-in Event Emitter Calls.
+  public void removeListeners(double count) {
+      // Keep: Required for RN built-in Event Emitter Calls.
   }
 
 }

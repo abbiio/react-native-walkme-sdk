@@ -1,7 +1,10 @@
 
-import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
+import { NativeModules, NativeEventEmitter, Platform, TurboModuleRegistry } from 'react-native';
 
-const { RNWalkMeSdk } = NativeModules;
+// Prefer TurboModule (New Architecture) and fall back to legacy NativeModules bridge
+const RNWalkMeSdk =
+  (TurboModuleRegistry && TurboModuleRegistry.get('RNWalkMeSdk')) ||
+  NativeModules.RNWalkMeSdk;
 
 const wmCampaignInfoEventEmitter = new NativeEventEmitter(RNWalkMeSdk);
 
