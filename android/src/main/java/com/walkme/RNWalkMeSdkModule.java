@@ -113,6 +113,34 @@ public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABB
       }
   }
 
+  // Android only: combines startWithUiManager (UI/activity change observing via
+  // the external UI listener) with startWithNoCallback (noCallback flag).
+  @ReactMethod
+  public void startUiManagerNoCallback(String key, String secret) {
+      try {
+        WMStartOptions options = createStartOptions(key, secret);
+        if (options != null) {
+            options.setCampaignInfoListener(this);
+            options.setNoCallback(true);
+
+            // in case we need to listen to UI changes in react native, for example relevant for stack navigation
+            try {
+              mUiManager = mReactContext.getNativeModule(RNWalkMeSDKUiManager.class);
+              if (mUiManager != null) {
+                mUiManager.startObserving();
+              }
+              options.setExternalUiListener(mUiManager);
+            } catch (Exception e) {
+              Log.e("WalkMeSDK", "failed to start observing UI manager " + e.getMessage());
+            }
+
+            ABBI.start(options);
+        }
+      } catch (Exception e) {
+        Log.e("WalkMeSDK", "failed to start SDK with UI Manager and no callback flag true " + e.getMessage());
+      }
+  }
+
   @Nullable
   private WMStartOptions createStartOptions(String appKey, String secret) {
       WMStartOptions options = null;

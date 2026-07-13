@@ -5,6 +5,7 @@ declare module "react-native-walkme-sdk" {
         startWithSelfHosted: (key: string, secret: string, selfHostedUrl: string) => void;
         startWithUiManager: (key: string, secret: string) => void;
         startWithNoCallback: (key: string, secret: string) => void;
+        startUiManagerNoCallback: (key: string, secret: string) => void; // Android only
         campaignEventEmitter: NativeEventEmitter;
         restart: () => void;
         stop: () => void;

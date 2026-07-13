@@ -18,6 +18,14 @@ const WalkMeSDK = {
     startWithNoCallback: function(key, secret) {
         RNWalkMeSdk.startWithNoCallback(key, secret);
     },
+    startUiManagerNoCallback: function(key, secret) {
+        if (Platform.OS === 'android') {
+            RNWalkMeSdk.startUiManagerNoCallback(key, secret);
+        }
+        else {
+          console.log("WalkMeSDK: Unsupported - startUiManagerNoCallback is Android only");
+        }
+    },
     campaignEventEmitter: wmCampaignInfoEventEmitter,
     restart: function() {
         RNWalkMeSdk.restart();
