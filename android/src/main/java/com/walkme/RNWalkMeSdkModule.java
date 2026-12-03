@@ -174,6 +174,24 @@ public class RNWalkMeSdkModule extends ReactContextBaseJavaModule implements ABB
   }
 
   @ReactMethod
+  public void pause() {
+    try {
+      ABBI.pause();
+    } catch (Throwable e) {
+      Log.w("WalkMeSDK", "pause() not supported in this SDK version");
+    }
+  }
+
+  @ReactMethod
+  public void resume() {
+    try {
+      ABBI.resume();
+    } catch (Throwable e) {
+      Log.w("WalkMeSDK", "resume() not supported in this SDK version");
+    }
+  }
+
+  @ReactMethod
   public void sendGoal(String goalName, ReadableMap properties) {
     ABBI.sendGoal(goalName, properties != null ? properties.toHashMap() : null);
   }

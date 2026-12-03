@@ -9,6 +9,8 @@ declare module "react-native-walkme-sdk" {
         campaignEventEmitter: NativeEventEmitter;
         restart: () => void;
         stop: () => void;
+        pause: () => void;
+        resume: () => void;
         sendGoal: (goalName: string, properties: any) => void;
         sendTrackedEvent: (eventName: string, properties: any) => void;
         setUserAttribute: (key: string, value: string) => void;

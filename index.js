@@ -33,6 +33,12 @@ const WalkMeSDK = {
     stop: function() {
         RNWalkMeSdk.stop();
     },
+    pause: function() {
+        RNWalkMeSdk.pause();
+    },
+    resume: function() {
+        RNWalkMeSdk.resume();
+    },
     sendGoal: function(goalName, properties) {
         console.warn("sendGoal method is deprecated and will be removed in future versions. Please use sendTrackedEvent instead.");
         RNWalkMeSdk.sendGoal(goalName, properties);

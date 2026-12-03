@@ -1,6 +1,6 @@
 {
   "name": "react-native-walkme-sdk",
-  "version": "2.2.15",
+  "version": "2.2.16",
   "main": "index.js",
   "types": "index.d.ts",
   "scripts": {

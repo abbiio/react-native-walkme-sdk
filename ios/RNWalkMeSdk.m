@@ -46,6 +46,16 @@ RCT_EXPORT_METHOD(stop)
     [ABBI stop];
 }
 
+RCT_EXPORT_METHOD(pause)
+{
+    // No-op on iOS
+}
+
+RCT_EXPORT_METHOD(resume)
+{
+    // No-op on iOS
+}
+
 RCT_EXPORT_METHOD(sendGoal:(NSString *)goalName properites:(NSDictionary *)properties)
 {
     [ABBI sendGoal:goalName withProperites:properties];
