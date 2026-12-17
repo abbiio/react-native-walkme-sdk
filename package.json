@@ -1,6 +1,6 @@
 {
   "name": "react-native-walkme-sdk",
-  "version": "2.2.16",
+  "version": "2.3.0",
   "main": "index.js",
   "types": "index.d.ts",
   "scripts": {
@@ -18,5 +18,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/abbiio/react-native-walkme-sdk.git"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.75.0"
   }
 }

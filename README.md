@@ -5,20 +5,76 @@
 
 `$ npm install react-native-walkme-sdk --save`
 
-### Mostly automatic installation
+The bridge is autolinked.
 
-`$ react-native link react-native-walkme-sdk`
+> **Requires React Native 0.75 or later (since 2.3.0).** The WalkMe iOS SDK is no longer published to CocoaPods
+> (trunk is read-only), so the bridge pulls it from Swift Package Manager through React Native's `spm_dependency`
+> helper, which was added in React Native 0.75. On older React Native versions, stay on `react-native-walkme-sdk@2.2.16`.
 
-### Manual installation
+### iOS
 
-#### iOS
+Add two things to your app's `ios/Podfile`, next to what React Native's template already generates:
 
-1. In XCode, in the project navigator, right click `Libraries` ➜ `Add Files to [your project's name]`
-2. Go to `node_modules` ➜ `react-native-walkme-sdk` and add `RNWalkMeSdk.xcodeproj`
-3. In XCode, in the project navigator, select your project. Add `libRNWalkMeSdk.a` to your project's `Build Phases` ➜ `Link Binary With Libraries`
-4. Run your project (`Cmd+R`)<
+```ruby
+# (a) Load the bridge's CocoaPods helpers
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native-walkme-sdk/scripts/walkme_podfile.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
 
-#### Android
+target 'YourApp' do
+  config = use_native_modules!
+  use_react_native!(:path => config[:reactNativePath])
+
+  post_install do |installer|
+    react_native_post_install(installer, config[:reactNativePath], :mac_catalyst_enabled => false)
+
+    # (b) Embed the WalkMe SDK framework into the app bundle
+    walkme_post_install(installer)
+  end
+end
+```
+
+Then `cd ios && pod install`.
+
+- You do **not** need `use_frameworks!`. `pod install` prints an advisory warning about SPM packages with static
+  linking; it can be ignored.
+- If your Podfile has `pod 'abbi'`, remove it. The bridge no longer depends on the `abbi` pod.
+- The first `pod install` / build fetches `https://github.com/abbiio/iosdk`. That repository contains the binary of every
+  release, so the first fetch is large (about 1.3 GB). SwiftPM caches it afterwards.
+
+**SDK version.** By default the bridge resolves the latest WalkMe iOS SDK release (2.20.12 or newer) when you run
+`pod install`. To pin an exact version instead, set it in your app's `package.json` and re-run `pod install`:
+
+```json
+"walkme": { "sdkVersion": "2.20.12" }
+```
+
+(`WALKME_SDK_VERSION=2.20.12 pod install` does the same for a one-off.)
+
+#### What `walkme_post_install` does
+
+A podspec can only configure its own pod, not the app target, so two fixes have to run from the app's Podfile:
+
+- **Embed the framework.** `spm_dependency` links `WalkMeSDK.framework` but never copies it into the app. Without it the
+  app aborts at launch on a device with `dyld: Library not loaded: @rpath/WalkMeSDK.framework/WalkMeSDK`. The helper adds
+  an `[WalkMe] Embed SPM Frameworks` build phase that copies and codesigns it.
+- **Make Archive work.** Xcode (FB12373687) collects the SPM xcframework's signature once per build directory and then
+  fails to archive because of the duplicate: `"WalkMeSDK.xcframework-ios.signature" couldn't be copied to "Signatures"
+  because an item with the same name already exists`. The helper adds a `[WalkMe] Dedupe XCFramework Signatures` build
+  phase that keeps one copy.
+
+Both phases are added to your app and extension targets only, by name, so re-running `pod install` never duplicates them.
+
+#### Migrating from 2.2.x
+
+1. Upgrade the package to `2.3.0` (React Native 0.75+).
+2. Remove `pod 'abbi'` from your Podfile if you had it.
+3. Add the two Podfile lines above.
+4. Run `pod install`, then rebuild.
+
+### Android
 
 1. Open up `android/app/src/main/java/[...]/MainActivity.java`
   - Add `import com.reactlibrary.RNWalkMeSdkPackage;` to the imports at the top of the file
@@ -32,6 +88,7 @@
   	```
       compile project(':react-native-walkme-sdk')
   	```
+
 ## Usage
 ```javascript
 import WalkMeSDK from 'react-native-walkme-sdk';
