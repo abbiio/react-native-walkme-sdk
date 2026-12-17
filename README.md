@@ -15,6 +15,10 @@ The bridge is autolinked.
 
 Add two things to your app's `ios/Podfile`, next to what React Native's template already generates:
 
+- **(a)** the `require` at the top of the Podfile (outside the `target` block), after the existing `react_native_pods.rb` require;
+- **(b)** `walkme_post_install(installer)` inside your `target`'s existing `post_install` block, after
+  `react_native_post_install(...)`.
+
 ```ruby
 # (a) Load the bridge's CocoaPods helpers
 require Pod::Executable.execute_command('node', ['-p',
@@ -36,7 +40,14 @@ target 'YourApp' do
 end
 ```
 
-Then `cd ios && pod install`.
+Then install pods and run the app:
+
+```sh
+cd ios && pod install
+cd ..
+npm start                 # Metro, keep it running
+npx react-native run-ios  # build, install and launch on a simulator (or open the workspace in Xcode)
+```
 
 - You do **not** need `use_frameworks!`. `pod install` prints an advisory warning about SPM packages with static
   linking; it can be ignored.
