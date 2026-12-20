@@ -8,3 +8,6 @@ android/.gradle/
 android/.idea/
 
 android/build/
+
+# Local session notes (not published)
+docs/superpowers/
